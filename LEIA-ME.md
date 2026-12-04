@@ -1,30 +1,25 @@
-# App de Pedidos para Vendedores (protótipo instalável)
+# App de Pedidos para Vendedores
 
-Arquivos deste pacote: `index.html` (o app), `manifest.webmanifest` e `sw.js` (fazem o app instalar e abrir sem internet), `icon-192.png` e `icon-512.png` (ícones provisórios).
+## Arquivos
+- `index.html`, `sw.js`, `manifest.webmanifest`, ícones: o app (enviar ao GitHub Pages, como antes).
+- `config.js`: **onde entra o endereço do Google Apps Script** (passo 4 abaixo). Vazio = modo demonstração.
+- `Code.gs`: código do Google Apps Script, que liga o app às pastas do Drive.
+- `exemplo/ATUALIZACAO_adriano.txt`: arquivo de atualização de teste (usuário `adriano`, senha `1234`).
 
-## Colocar no GitHub Pages
+## Como funciona a conexão
+O app **não guarda credencial do Google**. Ele fala com um Apps Script, que roda na conta Google da empresa e acessa as pastas. Cada pedido e cada download exige usuário e senha do vendedor: o script confere o hash da senha no arquivo `ATUALIZACAO_usuario.txt`. Após 10 tentativas erradas, o usuário fica bloqueado por 15 minutos.
 
-1. Crie um repositório no GitHub (por exemplo `pedidos-app`).
-2. Envie **todos os arquivos** deste pacote para a raiz do repositório (botão "Add file" > "Upload files").
-3. Vá em **Settings > Pages**. Em "Build and deployment", escolha **Deploy from a branch**, branch **main**, pasta **/ (root)**, e salve.
-4. Aguarde 1 a 2 minutos. O endereço será `https://SEU-USUARIO.github.io/pedidos-app/`.
+## Configuração (uma vez, feita pelo TI)
+1. Na conta Google da empresa, crie as 3 pastas no Drive: **Pedidos novos**, **Pedidos recebidos** e **Atualizações**. Abra cada uma e copie o ID, que é o trecho da barra de endereço depois de `/folders/`.
+2. Acesse **script.google.com** com a **mesma conta**, crie um **Novo projeto**, apague o código existente, cole o conteúdo de `Code.gs` e preencha os 3 IDs no topo.
+3. Clique em **Implantar > Nova implantação > App da Web**. Em "Executar como", escolha **Eu**; em "Quem pode acessar", escolha **Qualquer pessoa**. Clique em Implantar e autorize o acesso ao Drive (se aparecer o aviso de app não verificado, clique em Avançado e depois em Acessar). Copie o endereço que termina em `/exec`.
+4. Abra `config.js`, cole o endereço entre as aspas de `URL` e envie o arquivo ao GitHub. Em `sw.js`, troque `pedidos-v2` por `pedidos-v3`, para os celulares baixarem a versão nova.
+5. Abra o app e toque em **Testar conexão com o Drive**. Deve aparecer o nome das duas pastas.
+6. Para testar o login, copie `exemplo/ATUALIZACAO_adriano.txt` para a pasta **Atualizações** e entre com `adriano` e a senha `1234`.
 
-**Atenção:** no plano gratuito, o GitHub Pages exige repositório **público**. Este protótipo só tem dados de exemplo, então não há problema. Na versão real, a credencial do Google Drive ficará dentro do app, e **nunca deve ficar em repositório público**.
+Ao mudar o `Code.gs` depois, use **Implantar > Gerenciar implantações**, edite e escolha "Nova versão". O endereço continua o mesmo.
 
-## Instalar no celular
-
-- **Android (Chrome):** abra o endereço, toque no menu (três pontos) e em "Instalar app" ou "Adicionar à tela inicial".
-- **iPhone (Safari):** abra o endereço, toque em Compartilhar e em "Adicionar à Tela de Início".
-- Abra o app **uma vez com internet**. Depois disso ele abre e funciona sem internet.
-
-## Gerar o APK (Android)
-
-Com o endereço no ar, use o site gratuito **pwabuilder.com**: informe o endereço, escolha Android e baixe o pacote. O APK gerado pode ser enviado aos vendedores.
-
-## Atualizar o app
-
-Ao trocar o `index.html`, altere também o número da versão em `sw.js` (`pedidos-v1` para `pedidos-v2`), para os celulares baixarem a versão nova.
-
-## Teste
-
-Usuário `adriano` ou `mariana`, senha `1234`. Os dados são de exemplo, e o envio para a empresa é simulado.
+## Regras
+- Primeiro acesso de cada vendedor: precisa de internet, para baixar o arquivo dele. Depois funciona offline.
+- A cada transmissão: o app envia os pedidos escolhidos e baixa o arquivo de atualização.
+- Formato dos arquivos: veja a especificação técnica.
